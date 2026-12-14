@@ -21,6 +21,9 @@ CFG = dict(
     n_tok="all",     # message length in positions ("all" = whole span)
     max_new=24,
     src="passage",  # "prompt_tail" | "passage" (take A positions from the passage span)
+    select="all",       # "all" | "digits" (only the passage tokens that are digits; a task-aware upper bound on shortening)
+    kv_layers=None,     # mode "kv": which layers hand over K/V (None = all)
+    kv_part="kv",       # mode "kv": "kv" | "k" | "v"
     place="slots",      # "last" (last prompt positions) | "slots" (placeholder tokens before the question)
 )
 
@@ -43,6 +46,7 @@ def device_of(m):
 
 _CACHE: dict = {}
 _SPAN: dict = {}
+_KV: dict = {}
 
 
 def a_states(a, tok, passage: str) -> torch.Tensor:
@@ -59,12 +63,48 @@ def a_states(a, tok, passage: str) -> torch.Tensor:
     return _CACHE[key]
 
 
+def _digit_idx(tok, passage: str, a, s0: int, e0: int):
+    ids = tok(_prompt(tok, f"Remember this: {passage}")).input_ids[s0:e0]
+    return [i for i, t in enumerate(ids) if tok.decode([t]).strip().isdigit()]
+
+
+def a_kv(a, tok, passage: str):
+    """A's attention keys and values (pre-rotary projections) for every layer: (L, T, 2, kvdim). Cached per item."""
+    key = (id(a), passage)
+    a_states(a, tok, passage)                         # fills _SPAN
+    if key not in _KV:
+        got, hooks = {}, []
+        for i, layer in enumerate(a.model.layers):
+            for j, name in enumerate(("k_proj", "v_proj")):
+                hooks.append(getattr(layer.self_attn, name).register_forward_hook(
+                    lambda _m, _i, out, i=i, j=j: got.__setitem__((i, j), out[0].float().cpu())))
+        ids = tok(_prompt(tok, f"Remember this: {passage}"), return_tensors="pt").to(device_of(a))
+        try:
+            with torch.no_grad():
+                a(**ids)
+        finally:
+            for h in hooks: h.remove()
+        L = len(a.model.layers)
+        _KV[key] = torch.stack([torch.stack([got[(i, 0)], got[(i, 1)]], 1) for i in range(L)])
+    return _KV[key]
+
+
 def make_message(a, tok, passage: str, cfg=CFG) -> torch.Tensor:
-    """(n_msg, d) message built from A's state. Zero tokens generated."""
+    """(n_msg, d) message built from A's state. Zero tokens generated.
+    mode "kv" returns (n_msg, L, 2, kvdim) keys/values instead."""
+    if cfg["mode"] == "kv":
+        a_states(a, tok, passage)
+        s0, e0 = _SPAN[(id(a), passage)]
+        m = a_kv(a, tok, passage)[:, s0:e0].permute(1, 0, 2, 3)
+        if cfg["select"] == "digits":
+            m = m[_digit_idx(tok, passage, a, s0, e0)]
+        return m if cfg["n_tok"] == "all" else m[-cfg["n_tok"]:]
     h = a_states(a, tok, passage)[cfg["k"]]          # (T, d)
     if cfg["src"] == "passage":
         s0, e0 = _SPAN[(id(a), passage)]
         h = h[s0:e0]
+        if cfg["select"] == "digits":
+            h = h[_digit_idx(tok, passage, a, s0, e0)]
     n = cfg["n_tok"]
     tail = h if n == "all" else h[-n:]
     if cfg["pool"] == "mean":
@@ -93,6 +133,8 @@ def generate_with_message(b, tok, user_text: str, msg, cfg=CFG) -> str:
         start = ids["input_ids"].shape[1] - n
     T = ids["input_ids"].shape[1]
     msg = msg.to(dev, dtype=next(b.parameters()).dtype)
+    if cfg["mode"] == "kv":
+        return _generate_kv(b, tok, ids, T, start, n, msg, cfg)
     unit = msg / msg.norm(dim=-1, keepdim=True).clamp_min(1e-6)
 
     def hook(_mod, _inp, out):
@@ -113,4 +155,28 @@ def generate_with_message(b, tok, user_text: str, msg, cfg=CFG) -> str:
                              pad_token_id=tok.eos_token_id)
     finally:
         handle.remove()
+    return tok.decode(out[0, T:], skip_special_tokens=True)
+
+
+def _generate_kv(b, tok, ids, T, start, n, msg, cfg):
+    """M2: overwrite B's keys/values at the slot positions with A's, layer by layer. B's hidden states stay its own."""
+    layers = range(len(b.model.layers)) if cfg["kv_layers"] is None else cfg["kv_layers"]
+    parts = [("k", 0, "k_proj"), ("v", 1, "v_proj")]
+    handles = []
+    for li in layers:
+        for letter, j, name in parts:
+            if letter not in cfg["kv_part"]:
+                continue
+            def hook(_m, _i, out, li=li, j=j):
+                if out.shape[1] != T:
+                    return out
+                out = out.clone()
+                out[:, start:start + n] = msg[:, li, j]
+                return out
+            handles.append(getattr(b.model.layers[li].self_attn, name).register_forward_hook(hook))
+    try:
+        with torch.no_grad():
+            out = b.generate(**ids, max_new_tokens=cfg["max_new"], do_sample=False, pad_token_id=tok.eos_token_id)
+    finally:
+        for h in handles: h.remove()
     return tok.decode(out[0, T:], skip_special_tokens=True)

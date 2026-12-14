@@ -12,7 +12,7 @@
 
 </div>
 
-> **Abstract.** When one AI agent hands work to another, it writes text and the receiver reads it back in. That step takes time and drops whatever the words cannot carry. This project tests a way around it. Two copies of a small language model play a relay game: A reads a passage that contains four-digit keys, B sees only a question about one of them, and A may not write anything. Instead A hands B the internal notes it made while reading. B gets 59% of 200 questions right, against 0% with no message, 45% when A writes a summary, and 60% when B is simply given the passage. The catch is that the message is larger than the text it replaces, and it only works in a narrow range of settings.
+> **Abstract.** When one AI agent hands work to another, it writes text and the receiver reads it back in. That step takes time and drops whatever the words cannot carry. This project tests a way around it. Two copies of a small language model play a relay game: A reads a passage that contains four-digit keys, B sees only a question about one of them, and A may not write anything. Instead A hands B the internal notes it made while reading. B gets 59% of 200 questions right, against 0% with no message, 45% when A writes a summary, and 60% when B is simply given the passage. The catch is that the message is larger than the text it replaces, and it only works in a narrow range of settings. A second round, handing over A's attention memory instead of its notes, scores about the same with a message twenty times larger.
 
 <sub>The experiments were run as an autoresearch loop, and the literature search used Flux Search.</sub>
 
@@ -87,10 +87,25 @@ SmolLM2-135M-Instruct on an Apple M5. Each run asks 200 questions (seed 1234). A
 
 B also does worse on other questions with a message in. On 20 unrelated one-word questions it gets 45% right normally and 25% right with the message in. On a fresh set of questions (seed 9999) the latent score was 54.5%, but the same check fell one question short. That control set is small and needs to grow.
 
+### 5.1 Round two: handing over attention memory instead
+
+A second way to pass on A's reading is its attention memory, called the KV cache. For every token, each layer stores a key (what a later word can match against) and a value (the content it pulls out when it matches). Here B's slots receive A's keys and values directly and B's own notes stay as they were. These runs use a different question set (seed 777), where B handed the passage gets 49.0% and a text summary gets 43.5%. The hidden-state version from Section 4 gets 47.5% on it.
+
+Handing over all of A's keys and values gets 51%, about the same as the notes and the passage itself, with a message roughly twenty times larger (684,000 numbers against 34,000). The content sits in the values. Values alone get 35% and keys alone get nothing. Layers 0 to 14 alone get nothing, layers 15 to 29 get 40.5%, and no block of five layers gets more than 5%.
+
+<p align="center">
+  <img src="assets/size.svg" width="760" alt="Scatter of accuracy against message size. The hidden-state notes reach 0.475 with 34,209 numbers. Keys and values reach 0.510 with 684,173 numbers. Digit rows only reach 0.235 with 6,912 numbers." />
+</p>
+
+*Figure 4. The notes are the compact way to send the passage, and shortening the message costs accuracy fast. Each dot is one setting. Blue dots send A's hidden-state notes, orange dots send its keys and values. The dashed lines mark the text summary and the passage itself. The shortest useful message sends only the 12 digit rows, which gets 23.5% from 6,912 numbers.*
+
+The digit-only setting picks positions by knowing they are digits, so it is an upper bound on what a task-blind choice could do. It gets about half the full score. It is close to what B would get by choosing one of the three keys at random (a third of the 49% oracle score is about 16%), which suggests the digit rows alone do not say which box each key belongs to. I have not tested that directly.
+
 ## 6. Limitations
 
 - At layer 5 each note still identifies the word it came from (a nearest-neighbour check recovers the token every time), so this is nearer to pasting the passage into B than to a compressed summary.
 - The message is bigger than the text it replaces: 59 rows of 576 numbers, about 34,000, against roughly 60 tokens.
+- Blank placeholder slots alone, with no message in them, already lower B's accuracy on unrelated questions from 45% to 33%. Part of the drop I reported in Section 5 is the slots, not the message.
 - Nothing has been timed, so there is no latency result.
 - One small model, one synthetic task, one family of question sets.
 
@@ -98,11 +113,11 @@ B also does worse on other questions with a message in. On 20 unrelated one-word
 
 1. Can a second copy of the same model use the sender's hidden state with no training? Round one says yes, in a narrow way: whole passage, early layers.
 2. Does it cut friction, meaning less latency and less information lost? Not shown yet.
-3. Can the message be made small? Open. Keeping only the last few positions failed in round one.
+3. Can the message be made small? Not yet. Keeping only the last few positions failed, and even a hand-picked set of 12 rows reaches only about half the full score.
 
 There is also a cost on the other side. A latent message is unreadable. If agent work is allowed unless flagged, a latent channel needs something else to flag on. This repo does not address that, and it is the first thing I would worry about.
 
-Planned next: a KV-cache handoff (B continues from A's saved attention memory), shrinking the message, a channel built from A's next-word probabilities, and a small learned adapter between two different models.
+Planned next: shrinking the message without telling the channel what the task is, a channel built from A's next-word probabilities, and a small learned adapter between two different models.
 
 ## References
 

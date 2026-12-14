@@ -102,10 +102,10 @@ The floor is zero because B cannot guess a four-digit number. Letting A write a 
 | floor | 0.000 | 0.000, 0.000, 0.000 |
 | text from A | 0.450 | 0.450, 0.450, 0.450 |
 | oracle (full passage) | 0.595 | 0.595, 0.595, 0.595 |
-| latent, one last-token note (`k=j=15`, add) | 0.000 | 0.000, 0.000, 0.000 |
-| latent, whole passage (`k=j=5`, replace) | 0.590 | 0.590, 0.590 |
+| latent, one note only: A's note for its last token, added into B at layer 15 | 0.000 | 0.000, 0.000, 0.000 |
+| latent, notes for the whole passage, swapped into B at layer 5 (the repo default) | 0.590 | 0.590, 0.590 |
 
-*Table 2. Results. The first latent row needs `CFG` set back to its old values to reproduce, the second is the repo default.*
+*Table 2. Results. To reproduce the first latent row, change the settings in `CFG` in `comm.py` back to the old values (layer 15, add, one note).*
 
 Two cautions before reading much into the 59%.
 

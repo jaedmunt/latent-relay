@@ -30,7 +30,7 @@ There is also a cost on the other side. A latent message is unreadable. If agent
 
 ## The experiment
 
-A few terms first. A language model reads text as tokens, which are word pieces. As it reads, it keeps an internal note for each token: a list of numbers called a hidden state. In this model each note is 576 numbers long. The model is a stack of layers (this one has 30), and each layer refines the notes. Early layers are still close to the raw words. Late layers are close to deciding what word comes next.
+A few terms first. A language model reads text as tokens, which are word pieces. As it reads, it keeps an internal note for each token: a list of numbers called a hidden state. In this model each note is 576 numbers long. The model is a stack of layers (this one has 30), and each layer refines the notes. Early layers mostly encode the word itself and its neighbours. Late layers are close to deciding what word comes next.
 
 The test is a hidden-fact relay. Model A reads a short passage:
 
@@ -109,7 +109,7 @@ The floor is zero because B cannot guess a four-digit number. Letting A write a 
 
 Two cautions before reading much into the 59%.
 
-- At layer 5 the notes are still close to the raw words, so this is nearer to pasting the passage into B than to a compressed summary.
+- At layer 5 each note still identifies the word it came from (a nearest-neighbour check recovers the token every time), so this is nearer to pasting the passage into B than to a compressed summary.
 - The message is also bigger than the text it replaces: 59 rows of 576 numbers, about 34,000, against roughly 60 tokens of text.
 
 The next figure shows what the best setting depends on. These runs used a different set of questions (seed 777) from Figure 2, so the absolute numbers differ a little.

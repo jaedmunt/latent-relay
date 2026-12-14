@@ -72,6 +72,10 @@ What this says so far:
 
 Found with literature search via the Flux Search API.
 
+<p align="center">
+  <a href="https://fluxsearch.io"><img src="assets/flux-banner.png" width="560" alt="Flux. Give your agent the web, with citations. Search, Lineage and Fetch behind one API key." /></a>
+</p>
+
 Activation and hidden-state communication
 - Ramesh, Li. [Communicating Activations Between Language Model Agents](https://arxiv.org/abs/2501.14082). ICML 2025. Injects one model's intermediate activations into another's forward pass. The direct ancestor of M1.
 - Zou et al. [Latent Collaboration in Multi-Agent Systems](https://arxiv.org/abs/2511.20639). Training-free. Agents collaborate through latent thought generation and a shared latent working memory instead of text.

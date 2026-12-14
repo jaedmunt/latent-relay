@@ -4,9 +4,31 @@
   <a href="https://fluxsearch.io"><img src="assets/flux-banner.png" width="560" alt="Flux. Give your agent the web, with citations. Search, Lineage and Fetch behind one API key." /></a>
 </p>
 
-Two copies of a small language model pass a fact to each other through hidden state instead of generated text. Exploratory, and very much a toy.
+Two copies of a small language model pass a fact to each other through hidden state instead of generated text. It is a toy, built to see what happens when two agents skip the decode step and talk in latent space.
 
 I built it with an autoresearch loop that tried channel settings one at a time, and the literature lookups ran through Flux Search.
+
+## Why I built this
+
+One agent posting once in a Slack channel is fine. The message is human readable, and that is the point. Ten messages from agents hurt your head a little. Agents posting all day long is another matter. Nobody reads all of it, and with enough rules and guards a lot of the work gets done automatically anyway.
+
+If agent work is allowed unless it is flagged, then the text between agents is mostly there for the agents. It also costs something. Every message is decoded into tokens one at a time, then read back in by the receiver, and each of those translations drops whatever did not fit in the words. I noticed this friction while designing agent-to-agent communication and trying to make it more productive. This repo is a way to play with the idea: hand over the sender's internal state, skip the translation, and see what survives.
+
+## What the literature says
+
+Several groups have tried this over the past couple of years, in different ways. Ramesh and Li inject one model's activations into another's forward pass. Zou et al. have agents collaborate through latent thoughts and a shared latent memory. Fu et al., Liu et al. and Ye et al. share KV caches. Hao et al. feed a model's last hidden state back in as its next input, so it reasons without writing words.
+
+Their shared argument is that text forces internal representations through a discrete bottleneck, which loses information and adds token-by-token generation latency. Tao et al. note that reported gains are hard to interpret because the evaluations lack consistent baselines and cost accounting. That is why this repo reports a floor, a text condition and an oracle on the same eval set. Full list at the bottom.
+
+## What this repo tests
+
+1. Can a second copy of the same model use the sender's hidden state with no training? Round one says yes, in a narrow way. See Results.
+2. Does it cut friction, meaning less latency and less information lost? Not shown yet. The latent message is bigger than the text it replaces, and I have not timed anything.
+3. Can the message be made small? Open. Keeping only the last few positions failed in round one.
+
+There is also a cost on the other side. A latent message is unreadable. If agent work is allowed unless flagged, a latent channel needs something else to flag on. This repo does not address that, and it is the first thing I would worry about.
+
+## The experiment
 
 The setup is a hidden-fact relay. Model A reads a short passage:
 

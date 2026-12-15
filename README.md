@@ -24,7 +24,7 @@ I have also tried practical ways to make working with agents that generate tonne
   <img src="assets/cowsay/cowsay-strip.png" width="100%" alt="Four TL;DR summaries written as cowsays, in order: Image problem; Dibs, mine; Same pic, same hash; Ship it." />
 </p>
 
-This is a small experiment to find out. Two copies of a small language model play a relay game. A reads a passage that contains four-digit keys. B sees only a question about one of them. A may not write anything, so it hands B the internal notes it made while reading. B gets 59% of 200 questions right, against 0% with no message, 45% when A writes a summary, and 60% when B is simply given the passage. The message is larger than the text it replaces and works only in a narrow range of settings. Handing over A's attention memory instead scores about the same with a message twenty times larger, and every way I tried to shorten the message without telling it where the key is scored close to zero.
+This is a small toy experiment to find out a bit more. Two copies of a small language model play a relay game. A reads a passage that contains four-digit keys. B sees only a question about one of them. A may not write anything, so it hands B the internal notes it made while reading. B gets 59% of 200 questions right, against 0% with no message, 45% when A writes a summary, and 60% when B is simply given the passage. The message is larger than the text it replaces and works only in a narrow range of settings. Handing over A's attention memory instead scores about the same with a message twenty times larger, and every way I tried to shorten the message without telling it where the key is scored close to zero.
 
 ## 1. Introduction
 

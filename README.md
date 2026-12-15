@@ -2,7 +2,7 @@
 
 # latent-relay
 
-### Can two language models pass a fact without writing it down?
+### Can two language models pass facts without writing them down?
 
 <sub>Jaedon Munton &nbsp;·&nbsp; Working notes, December 2026</sub>
 
@@ -42,12 +42,9 @@ The test is a hidden-fact relay. Model A reads a short passage:
 
 In this setup, Model B sees only the question (eg. "What is the key to the blue box?"). Model A can send one message to B. B has to respond with the four digit key. Both models are a small model ([SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct)) loaded twice. The four conditions I'll be comparing on the same set of questions are in Table 1.
 
-| Condition | What B gets |
-|---|---|
-| floor | the question only |
-| text | a short summary A wrote in tokens |
-| oracle | the whole passage, so the most B can do by reading |
-| latent | nothing from A in tokens. A's hidden states are handed to B instead |
+<p align="center">
+  <img src="assets/table1.svg" width="760" alt="Table 1. Floor: the question only. Text: a short summary that A wrote in words. Oracle: the whole passage, the most B can do by reading. Latent: A's internal notes, with no words from A." />
+</p>
 
 *Table 1. The four conditions.*
 
@@ -73,13 +70,9 @@ Running [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135
 
 *Figure 2. Handing B A's notes works about as well as handing B the passage. The floor is zero because B cannot guess a four-digit number. A written summary gets 45% right. The passage itself gets 60%, which is the most this small model can manage, so it is the ceiling. The latent message gets 59%.*
 
-| Condition | Accuracy | Repeat runs |
-|---|---|---|
-| floor | 0.000 | 0.000, 0.000, 0.000 |
-| text from A | 0.450 | 0.450, 0.450, 0.450 |
-| oracle (full passage) | 0.595 | 0.595, 0.595, 0.595 |
-| latent, one note only: A's note for its last token, added into B at layer 15 | 0.000 | 0.000, 0.000, 0.000 |
-| latent, notes for the whole passage, swapped into B at layer 5 (the repo default) | 0.590 | 0.590, 0.590 |
+<p align="center">
+  <img src="assets/table2.svg" width="760" alt="Table 2. Accuracy over 200 questions, three runs each. Floor 0.000. Text from A 0.450. Oracle, full passage, 0.595. Latent, one note at layer 15 added, 0.000. Latent, whole passage at layer 5 swapped in, 0.590." />
+</p>
 
 *Table 2. Results on the main question set. To reproduce the first latent row, change the settings in `CFG` in `comm.py` back to the old values (layer 15, add, one note).*
 

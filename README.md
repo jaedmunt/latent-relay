@@ -101,6 +101,14 @@ Handing over all of A's keys and values gets 51%, about the same as the notes an
 
 The digit-only setting picks positions by knowing they are digits, so it is an upper bound on what a task-blind choice could do. It gets about half the full score. It is close to what B would get by choosing one of the three keys at random (a third of the 49% oracle score is about 16%), which suggests the digit rows alone do not say which box each key belongs to. I have not tested that directly.
 
+### 5.2 Round three: shrinking the message without telling it where the key is
+
+The shortest message that worked in round two used rows I picked by hand, because I knew they were digits. Round three tried rules that do not know that: keep evenly spaced rows, keep the rows with the largest numbers, average the passage into a few chunks, or keep the rows where A was most surprised by the token. I ran each at 8, 12 or 24 rows, at layers 5 and 15, 16 runs in all. Every one scored between 0 and 3%.
+
+Surprise looked like the best bet, since random digits should be the hard-to-predict part of the passage. They are not. A random digit scores about 2.3 on A's surprise measure, because any of ten digits is equally likely, while the first mention of a colour or an object scores 6 to 11. Only 16% of the 12 rows it keeps are digits. The even-spacing rule fails for a simpler reason: the key is four specific rows out of 59, and a regular grid mostly misses them.
+
+A short message needs something that knows which rows matter. Choosing them by hand reaches 24%, and blind rules reach nothing.
+
 ## 6. Limitations
 
 - At layer 5 each note still identifies the word it came from (a nearest-neighbour check recovers the token every time), so this is nearer to pasting the passage into B than to a compressed summary.
@@ -113,11 +121,11 @@ The digit-only setting picks positions by knowing they are digits, so it is an u
 
 1. Can a second copy of the same model use the sender's hidden state with no training? Round one says yes, in a narrow way: whole passage, early layers.
 2. Does it cut friction, meaning less latency and less information lost? Not shown yet.
-3. Can the message be made small? Not yet. Keeping only the last few positions failed, and even a hand-picked set of 12 rows reaches only about half the full score.
+3. Can the message be made small? Not yet. Hand-picked digit rows reach about half the full score, and every rule that does not know about digits reaches nothing.
 
 There is also a cost on the other side. A latent message is unreadable. If agent work is allowed unless flagged, a latent channel needs something else to flag on. This repo does not address that, and it is the first thing I would worry about.
 
-Planned next: shrinking the message without telling the channel what the task is, a channel built from A's next-word probabilities, and a small learned adapter between two different models.
+Planned next: train a small module that learns which rows to keep, a channel built from A's next-word probabilities, and a small learned adapter between two different models.
 
 ## References
 

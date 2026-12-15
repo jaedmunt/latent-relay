@@ -21,7 +21,7 @@ CFG = dict(
     n_tok="all",     # message length in positions ("all" = whole span)
     max_new=24,
     src="passage",  # "prompt_tail" | "passage" (take A positions from the passage span)
-    select="all",       # "all" | "digits" (only the passage tokens that are digits; a task-aware upper bound on shortening)
+    select="all",       # "all" | "digits" (task-aware upper bound) | "chunk" | "stride" | "topnorm" | "surprisal" (task-blind, n_tok rows)
     kv_layers=None,     # mode "kv": which layers hand over K/V (None = all)
     kv_part="kv",       # mode "kv": "kv" | "k" | "v"
     place="slots",      # "last" (last prompt positions) | "slots" (placeholder tokens before the question)
@@ -47,6 +47,7 @@ def device_of(m):
 _CACHE: dict = {}
 _SPAN: dict = {}
 _KV: dict = {}
+_SURP: dict = {}
 
 
 def a_states(a, tok, passage: str) -> torch.Tensor:
@@ -58,7 +59,13 @@ def a_states(a, tok, passage: str) -> torch.Tensor:
         _SPAN[key] = (len(tok(head).input_ids), len(tok(head + passage).input_ids))
         ids = tok(full, return_tensors="pt").to(device_of(a))
         with torch.no_grad():
-            hs = a(**ids, output_hidden_states=True).hidden_states
+            outp = a(**ids, output_hidden_states=True)
+        hs = outp.hidden_states
+        lp = torch.log_softmax(outp.logits[0].float(), -1)
+        tgt = ids["input_ids"][0]
+        sur = torch.zeros(len(tgt))
+        sur[1:] = -lp[:-1].gather(1, tgt[1:, None])[:, 0].cpu()      # surprise of each token given the ones before it
+        _SURP[key] = sur
         _CACHE[key] = torch.stack([h[0] for h in hs]).float().cpu()
     return _CACHE[key]
 
@@ -106,6 +113,18 @@ def make_message(a, tok, passage: str, cfg=CFG) -> torch.Tensor:
         if cfg["select"] == "digits":
             h = h[_digit_idx(tok, passage, a, s0, e0)]
     n = cfg["n_tok"]
+    sel = cfg["select"]
+    if sel in ("chunk", "stride", "topnorm", "surprisal") and n != "all":   # task-blind shortening
+        if sel == "surprisal":
+            sp = _SURP[(id(a), passage)][s0:e0]
+            tail = h[sp.topk(n).indices.sort().values]
+        elif sel == "chunk":
+            tail = torch.stack([c.mean(0) for c in torch.tensor_split(h, n)])
+        elif sel == "stride":
+            tail = h[torch.linspace(0, h.shape[0] - 1, n).round().long()]
+        else:
+            tail = h[h.norm(dim=-1).topk(n).indices.sort().values]
+        return tail
     tail = h if n == "all" else h[-n:]
     if cfg["pool"] == "mean":
         tail = tail.mean(0, keepdim=True)

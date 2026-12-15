@@ -7,7 +7,7 @@
 <sub>Jaedon Munton &nbsp;·&nbsp; Working notes, December 2026</sub>
 
 <p align="center">
-  <a href="https://fluxsearch.io"><img src="assets/flux-banner.png" width="560" alt="Flux. Give your agent the web, with citations. Search, Lineage and Fetch behind one API key." /></a>
+  <a href="https://fluxsearch.io"><img src="assets/flux-banner.png" width="560" alt="Flux. Grounded web data for autoresearch agents. Search, Lineage and Fetch behind one API key." /></a>
 </p>
 
 <sub>The literature review used Flux Search, and the experiments ran in an autoresearch loop.</sub>
@@ -40,7 +40,7 @@ The test is a hidden-fact relay. Model A reads a short passage:
 
 > The key to the red box is 4172. The blue box holds a map. The key to the blue box is 9117. ...
 
-In this setup, Model B sees only the question (eg. "What is the key to the blue box?"). Model A can send one message to B. B has to respond with the four digit key. Both models are a small model ([SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct)) loaded twice. The four conditions I'll be comparing on the same set of questions are in Table 1.
+In this setup, Model B sees only the question (eg. "What is the key to the blue box?"). Model A can send one message to B. B has to respond with the four digit key. Both models are a small model ([SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct), 135 million parameters, 30 layers, an 8,192-token context window) loaded twice. The four conditions I'll be comparing on the same set of questions are in Table 1.
 
 <p align="center">
   <img src="assets/table1.svg" width="760" alt="Table 1. Floor: the question only. Text: a short summary that A wrote in words. Oracle: the whole passage, the most B can do by reading. Latent: A's internal notes, with no words from A." />

@@ -12,7 +12,7 @@
 
 </div>
 
-> **Abstract.** When one AI agent hands work to another, it writes text and the receiver reads it back in. That step takes time and drops whatever the words cannot carry. This project tests a way around it. Two copies of a small language model play a relay game: A reads a passage that contains four-digit keys, B sees only a question about one of them, and A may not write anything. Instead A hands B the internal notes it made while reading. B gets 59% of 200 questions right, against 0% with no message, 45% when A writes a summary, and 60% when B is simply given the passage. The catch is that the message is larger than the text it replaces, and it only works in a narrow range of settings. A second round, handing over A's attention memory instead of its notes, scores about the same with a message twenty times larger.
+When one AI agent hands work to another, it writes text and the receiver reads it back in. That step takes time and drops whatever the words cannot carry. This project tests a way around it. Two copies of a small language model play a relay game: A reads a passage that contains four-digit keys, B sees only a question about one of them, and A may not write anything. Instead A hands B the internal notes it made while reading. B gets 59% of 200 questions right, against 0% with no message, 45% when A writes a summary, and 60% when B is simply given the passage. The catch is that the message is larger than the text it replaces, and it only works in a narrow range of settings. A second round, handing over A's attention memory instead of its notes, scores about the same with a message twenty times larger.
 
 <sub>The experiments were run as an autoresearch loop, and the literature search used Flux Search.</sub>
 

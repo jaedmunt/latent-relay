@@ -1,6 +1,6 @@
 <div align="center">
 
-# latent-relay
+<img src="assets/og-image.png" width="760" alt="latent-relay" />
 
 ### Can two language models pass facts without writing them down?
 

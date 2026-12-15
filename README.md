@@ -12,7 +12,11 @@
 
 </div>
 
-When one AI agent hands work to another, it writes text and the receiver reads it back in. That step takes time and drops whatever the words cannot carry. This project tests a way around it. Two copies of a small language model play a relay game: A reads a passage that contains four-digit keys, B sees only a question about one of them, and A may not write anything. Instead A hands B the internal notes it made while reading. B gets 59% of 200 questions right, against 0% with no message, 45% when A writes a summary, and 60% when B is simply given the passage. The catch is that the message is larger than the text it replaces, and it only works in a narrow range of settings. A second round, handing over A's attention memory instead of its notes, scores about the same with a message twenty times larger.
+We mostly understand agents through written output, because text is something we can read. Before an agent's answer became legible text, it was something else: a state inside the model. That state has to be interpretable to the agent itself, because some amount of it was converted into the final output. The information is in there, and the words are a translation of it.
+
+This comes partly from my own head. Sometimes my thoughts feel easier to manage and bounce around until they have to be converted to language. They are much freer until they have to become words that I write down or that another person has to interpret and understand. So I wanted to explore what happens when two agents skip that step, and whether it could actually be beneficial for communication and for performance in thinking machines as well.
+
+This is a small experiment to find out. Two copies of a small language model play a relay game. A reads a passage that contains four-digit keys. B sees only a question about one of them. A may not write anything, so it hands B the internal notes it made while reading. B gets 59% of 200 questions right, against 0% with no message, 45% when A writes a summary, and 60% when B is simply given the passage. The message is larger than the text it replaces and works only in a narrow range of settings. Handing over A's attention memory instead scores about the same with a message twenty times larger, and every way I tried to shorten the message without telling it where the key is scored close to zero.
 
 <sub>The experiments were run as an autoresearch loop, and the literature search used Flux Search.</sub>
 

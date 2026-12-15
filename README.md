@@ -65,7 +65,7 @@ The first version sent one row, A's note for its last token, and added it to B. 
 Running [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) on an Apple M5. 200 questions per run (seed 1234). If the first number B writes is the key, the question is considered correct. Greedy decoding means you'll get the same numbers each time you run it (verified by running 3 times per condition).
 
 <p align="center">
-  <img src="assets/results.svg" width="760" alt="Bar chart of accuracy: floor 0.000, text 0.450, oracle 0.595, latent 0.590." />
+  <img src="assets/results.svg" width="760" alt="Dot plot of accuracy: floor 0.000, text 0.450, oracle 0.595, latent 0.590." />
 </p>
 
 *Figure 2. Handing B A's notes works about as well as handing B the passage. The floor is zero because B cannot guess a four-digit number. A written summary gets 45% right. The passage itself gets 60%, which is the most this small model can manage, so it is the ceiling. The latent message gets 59%.*

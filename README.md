@@ -18,7 +18,7 @@ We mostly understand agents through written output, because text is something we
 
 This comes partly from my own head. Sometimes my thoughts feel easier to manage and bounce around until they have to be converted to language. They are much freer until they have to become words that I write down or that another person has to interpret and understand. So I wanted to explore what happens when two agents skip that step, and whether it could actually be beneficial for communication and for performance in thinking machines.
 
-I have also tried practical ways to make working with agents that generate tonnes of text more intuitive. One of them is summaries in the form of cowsays, which go under my messages when I ask for PR approvals and merges. Here are a few, in order.
+I have also tried practical ways to make working with agents that generate tonnes of text more intuitive. One of them is summaries in the form of cowsays, which go under my messages when I ask for PR approvals and merges. Here are a few, in order. The first one was about caching on the Kimi K3.1 Pro model.
 
 <p align="center">
   <a href="assets/cowsay/cowsay-1.jpg"><img src="assets/cowsay/cowsay-1.jpg" width="24%" alt="A TL;DR written as a cowsay: Image problem" /></a>

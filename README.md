@@ -62,7 +62,7 @@ The first version sent one row, A's note for its last token, and added it to B. 
 
 ## 5. Results
 
-Running [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) on an Apple M5. 200 questions per run (seed 1234). If the first number B writes is the key, the question is considered correct. Greedy decoding means you'll get the same numbers each time you run it (verified by running 3 times per condition).
+Each run asks the model 200 questions, generated from a fixed random seed (1234) so the same set can be regenerated. The model is [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct), running on an Apple M5. A question counts as right only if the first number B writes is the key. Decoding is greedy, so repeated runs give identical numbers, and I ran each condition three times to confirm.
 
 <p align="center">
   <img src="assets/results.svg" width="760" alt="Dot plot of accuracy: floor 0.000, text 0.450, oracle 0.595, latent 0.590." />

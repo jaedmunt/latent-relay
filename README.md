@@ -4,7 +4,7 @@
 
 ### Can two language models pass a fact without writing it down?
 
-<sub>Jaedon Munton &nbsp;·&nbsp; Working notes, December 2026 &nbsp;·&nbsp; A small experiment, not a paper</sub>
+<sub>Jaedon Munton &nbsp;·&nbsp; Working notes, December 2026</sub>
 
 <p align="center">
   <a href="https://fluxsearch.io"><img src="assets/flux-banner.png" width="560" alt="Flux. Give your agent the web, with citations. Search, Lineage and Fetch behind one API key." /></a>

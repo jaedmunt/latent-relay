@@ -100,7 +100,7 @@ Transferring all of A's keys and values gets 51%, about as well as the notes and
   <img src="assets/size.svg" width="760" alt="Scatter of accuracy against message size. The hidden-state notes reach 0.475 with 34,209 numbers. Keys and values reach 0.510 with 684,173 numbers. Digit rows only reach 0.235 with 6,912 numbers." />
 </p>
 
-*Figure 4. The notes are the compact way to send the passage, and shortening the message costs accuracy fast. Each dot is one setting. Blue dots send A's hidden-state notes, orange dots send its keys and values. The dashed lines mark the text summary and the passage itself. The shortest useful message sends only the 12 digit rows, which gets 23.5% from 6,912 numbers.*
+*Figure 4. The notes are the compact way to send the passage, and shortening the message costs accuracy fast. Each dot is one setting. Red dots send A's hidden-state notes, purple dots send its keys and values. The dashed lines mark the text summary and the passage itself. The shortest useful message sends only the 12 digit rows, which gets 23.5% from 6,912 numbers.*
 
 The digit-only condition chooses token positions with the help of knowing that they are digits, so it gives an upper bound on what a choice blind to the task could get. It gets about half as much as the full condition. It is also close to what B could get by choosing one of the three keys at random (a third of the 49% oracle score is about 16%): this suggests that the digit rows by themselves don't say which box each key is from. I haven't tested that directly.
 

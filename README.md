@@ -10,7 +10,7 @@
   <a href="https://fluxsearch.io"><img src="assets/flux-banner.png" width="560" alt="Flux. Grounded web data for autoresearch agents. Search, Lineage and Fetch behind one API key." /></a>
 </p>
 
-<sub>The literature review used Flux Search, and the experiments ran in an autoresearch loop.</sub>
+<sub>The literature review used [Flux Search](https://fluxsearch.io), and the experiments ran in an autoresearch loop.</sub>
 
 </div>
 
@@ -137,7 +137,7 @@ Next steps (planned): train a small module to learn which rows to keep; build a 
 9. Liu et al. [DroidSpeak: KV Cache Sharing for Cross-LLM Communication](https://arxiv.org/abs/2411.02820). One model reuses another's prefix KV cache, tested across fine-tuned variants of a base model.
 10. Ye et al. [KVCOMM: Online Cross-context KV-cache Communication](https://arxiv.org/abs/2510.12872). Reuses KV caches across agents so overlapping context is not reprocessed.
 
-Found with literature search via the Flux Search API.
+Found with literature search via the [Flux Search API](https://fluxsearch.io/docs).
 
 ## Appendix: reproducing the numbers
 

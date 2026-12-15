@@ -24,7 +24,7 @@ This is a small experiment to find out. Two copies of a small language model pla
 
 One agent posting in a Slack channel once is OK. You can read it because it's in human format, which is to be expected. Ten messages from agents will give you a slight headache. Agents posting all day long is something else. Nobody reads all of it and between the rules and the guards, most of the work is getting done automatically.
 
-The quality of agent work is getting better, and permissions are tending toward agents being more permissive as they are entrusted to do more work (think `dangerously-skip-permissions`). If that continues, most of the text between agents is for the agents. But it's also not free. Every message has to be decoded one token at a time into words, and then read back in on the other side. Each of those translations loses something. I ran into this when I was trying to make agent-to-agent communication more productive. This repo is a way to play with an idea: hand off the sender's internal state, skip the translation, and see what's left.
+The quality of agent work is getting better, and permissions are tending toward agents being more permissive as they are entrusted to do more work (think `dangerously-skip-permissions`). If that continues, most of the text between agents is for the agents. But it's also not free. Every message has to be decoded one token at a time into words, and then read back in on the other side. Maybe each of those translations loses something. I ran into this when I was trying to make agent-to-agent communication more productive. This repo is a way to play with an idea: hand off the sender's internal state, skip the translation, and see what's left.
 
 ## 2. Background
 

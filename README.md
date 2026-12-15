@@ -22,25 +22,25 @@ This is a small experiment to find out. Two copies of a small language model pla
 
 ## 1. Introduction
 
-One agent posting once in a Slack channel is fine. The message is human readable, and that is the point. Ten messages from agents hurt your head a little. Agents posting all day long is another matter. Nobody reads all of it, and with enough rules and guards a lot of the work gets done automatically anyway.
+One agent posting in a Slack channel once is OK. You can read it because it's in human format, which is to be expected. Ten messages from agents will give you a slight headache. Agents posting all day long is something else. Nobody reads all of it and between the rules and the guards, most of the work is getting done automatically.
 
-If agent work is allowed unless it is flagged, then the text between agents is mostly there for the agents. It also costs something. Every message is decoded into tokens one at a time, then read back in by the receiver, and each of those translations drops whatever did not fit in the words. I noticed this friction while designing agent-to-agent communication and trying to make it more productive. This repo is a way to play with the idea: hand over the sender's internal state, skip the translation, and see what survives.
+The quality of agent work is getting better, and permissions are tending toward agents being more permissive as they are entrusted to do more work (think `dangerously-skip-permissions`). If that continues, most of the text between agents is for the agents. But it's also not free. Every message has to be decoded one token at a time into words, and then read back in on the other side. Each of those translations loses something. I ran into this when I was trying to make agent-to-agent communication more productive. This repo is a way to play with an idea: hand off the sender's internal state, skip the translation, and see what's left.
 
 ## 2. Background
 
-Several groups have tried versions of this. Ramesh and Li [[1]](https://arxiv.org/abs/2501.14082) inject one model's activations into another's forward pass, which is the closest relative of the method here. Zou et al. [[2]](https://arxiv.org/abs/2511.20639) have agents collaborate through latent thoughts and a shared latent memory. Peng et al. [[4]](https://arxiv.org/abs/2608.13317) and Wang et al. [[5]](https://arxiv.org/abs/2610.32871) work on aligning hidden states and exposing them to a receiving model. Fu et al. [[8]](https://arxiv.org/abs/2510.03215), Liu et al. [[9]](https://arxiv.org/abs/2411.02820) and Ye et al. [[10]](https://arxiv.org/abs/2510.12872) share KV caches, the attention memory a model builds while it reads. Hao et al. [[7]](https://arxiv.org/abs/2412.06769) feed a model's last hidden state back in as its next input, so it reasons without writing words. Wenzel [[3]](https://arxiv.org/abs/2607.14103) measures how much agents lose when they talk in text.
+A few groups have explored similar ideas. Ramesh and Li [[1]](https://arxiv.org/abs/2501.14082) inject one model's activations into another model's forward pass. This is the closest relative of the method in this repo. Zou et al. [[2]](https://arxiv.org/abs/2511.20639) allow multiple agents to collaborate via "latent thoughts" and a shared "latent memory." Peng et al. [[4]](https://arxiv.org/abs/2608.13317) and Wang et al. [[5]](https://arxiv.org/abs/2610.32871) explore ways to align the "hidden states" of two models and expose them to a receiving model. Fu et al. [[8]](https://arxiv.org/abs/2510.03215), Liu et al. [[9]](https://arxiv.org/abs/2411.02820), and Ye et al. [[10]](https://arxiv.org/abs/2510.12872) allow models to share their KV caches ("key-value caches," the attention memory a model builds as it reads text). Hao et al. [[7]](https://arxiv.org/abs/2412.06769) feed a model's final hidden state back in as its next input, letting it continue "reasoning" without emitting any text. Wenzel [[3]](https://arxiv.org/abs/2607.14103) studies how much information agents lose when communicating via text.
 
-Their shared argument is that text forces internal representations through a discrete bottleneck, which loses information and adds token-by-token generation latency. Tao et al. [[6]](https://arxiv.org/abs/2612.03355) note that reported gains are hard to interpret because the evaluations lack consistent baselines and cost accounting. That is why this repo reports a floor, a text condition and an oracle on the same set of questions.
+All of these papers argue that text imposes a discrete bottleneck on a model's internal representations. This bottleneck loses information and adds latency from token-by-token generation. Tao et al. [[6]](https://arxiv.org/abs/2612.03355) point out that many of the improvements in these papers are difficult to interpret, as their evaluations lack consistent baselines and accounting for the cost of latent communication. This repo therefore reports a floor, a text condition and an oracle on the same set of questions.
 
 ## 3. Experiment
 
-A few terms first. A language model reads text as tokens, which are word pieces. As it reads, it keeps an internal note for each token: a list of numbers called a hidden state. In this model each note is 576 numbers long. The model is a stack of layers (this one has 30), and each layer refines the notes. Early layers mostly encode the word itself and its neighbours. Late layers are close to deciding what word comes next.
+A few terms: A language model reads text in units called tokens, which are pieces of words. For each token that it reads, the model keeps an internal note about it: a list of numbers called the hidden state. In this model, each hidden state is a list of 576 numbers. A model is made of a stack of layers (in this model, there are 30). Each layer updates the hidden states for each token. The earlier layers are mainly focused on encoding the word itself and its immediate neighbours. The final layers are close to deciding which word the model will output next.
 
 The test is a hidden-fact relay. Model A reads a short passage:
 
 > The key to the red box is 4172. The blue box holds a map. The key to the blue box is 9117. ...
 
-Model B sees only the question ("What is the key to the blue box?"). A may send one message. B has to answer with the four-digit key. Both models are the same small model, SmolLM2-135M-Instruct, loaded twice. Table 1 lists the four conditions I compare on the same set of questions.
+In this setup, Model B sees only the question (eg. "What is the key to the blue box?"). Model A can send one message to B. B has to respond with the four digit key. Both models are a small model ([SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct)) loaded twice. The four conditions I'll be comparing on the same set of questions are in Table 1.
 
 | Condition | What B gets |
 |---|---|
@@ -65,7 +65,7 @@ The first version sent one row, A's note for its last token, and added it to B. 
 
 ## 5. Results
 
-SmolLM2-135M-Instruct on an Apple M5. Each run asks 200 questions (seed 1234). A question counts as right only if the first number B writes is the key. Decoding is greedy, so repeated runs give identical numbers. I ran each condition three times to confirm.
+Running [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) on an Apple M5. 200 questions per run (seed 1234). If the first number B writes is the key, the question is considered correct. Greedy decoding means you'll get the same numbers each time you run it (verified by running 3 times per condition).
 
 <p align="center">
   <img src="assets/results.svg" width="760" alt="Bar chart of accuracy: floor 0.000, text 0.450, oracle 0.595, latent 0.590." />
@@ -89,13 +89,13 @@ SmolLM2-135M-Instruct on an Apple M5. Each run asks 200 questions (seed 1234). A
 
 *Figure 3. The result depends on which layer the notes come from, and on sending the whole passage. Left: notes from earlier layers work, notes from layer 20 on carry nothing through. Right: sending only the last 16 rows gets 17% right, the last 8 gets 4%, and 4 or fewer get nothing, because the key is spread across the passage. These runs used a different set of questions (seed 777), so the numbers differ slightly from Figure 2.*
 
-B also does worse on other questions with a message in. On 20 unrelated one-word questions it gets 45% right normally and 25% right with the message in. On a fresh set of questions (seed 9999) the latent score was 54.5%, but the same check fell one question short. That control set is small and needs to grow.
+B also performs worse on other questions with the message in. On 20 unrelated one-word questions: 45% correct without message, 25% correct with message. On a different set of questions (seed 9999) the latent message scored 54.5%, but the same check was one question short. This control set is small and needs to be expanded.
 
 ### 5.1 Round two: handing over attention memory instead
 
-A second way to pass on A's reading is its attention memory, called the KV cache. For every token, each layer stores a key (what a later word can match against) and a value (the content it pulls out when it matches). Here B's slots receive A's keys and values directly and B's own notes stay as they were. These runs use a different question set (seed 777), where B handed the passage gets 49.0% and a text summary gets 43.5%. The hidden-state version from Section 4 gets 47.5% on it.
+The KV cache is a kind of attention memory in which each token in each layer of A leaves behind a key ("what a future word may match against me") and a value ("what to extract from me when you do match"). Here, I transfer A's keys and values for B, while leaving B's own notes in place. These runs use a different set of questions (seed 777), on which B with the passage gets 49.0% and B with a text summary gets 43.5%. The hidden-state transfer of Section 4 gets 47.5% on it.
 
-Handing over all of A's keys and values gets 51%, about the same as the notes and the passage itself, with a message roughly twenty times larger (684,000 numbers against 34,000). The content sits in the values. Values alone get 35% and keys alone get nothing. Layers 0 to 14 alone get nothing, layers 15 to 29 get 40.5%, and no block of five layers gets more than 5%.
+Transferring all of A's keys and values gets 51%, about as well as the notes and the passage itself, but with a message 20 times larger (684,000 numbers, versus 34,000). The information is in the values: values alone get 35% and keys alone get nothing. Layers 0 to 14 alone get nothing, layers 15 to 29 alone get 40.5%, and no block of five layers in a row gets more than 5%.
 
 <p align="center">
   <img src="assets/size.svg" width="760" alt="Scatter of accuracy against message size. The hidden-state notes reach 0.475 with 34,209 numbers. Keys and values reach 0.510 with 684,173 numbers. Digit rows only reach 0.235 with 6,912 numbers." />
@@ -103,33 +103,33 @@ Handing over all of A's keys and values gets 51%, about the same as the notes an
 
 *Figure 4. The notes are the compact way to send the passage, and shortening the message costs accuracy fast. Each dot is one setting. Blue dots send A's hidden-state notes, orange dots send its keys and values. The dashed lines mark the text summary and the passage itself. The shortest useful message sends only the 12 digit rows, which gets 23.5% from 6,912 numbers.*
 
-The digit-only setting picks positions by knowing they are digits, so it is an upper bound on what a task-blind choice could do. It gets about half the full score. It is close to what B would get by choosing one of the three keys at random (a third of the 49% oracle score is about 16%), which suggests the digit rows alone do not say which box each key belongs to. I have not tested that directly.
+The digit-only condition chooses token positions with the help of knowing that they are digits, so it gives an upper bound on what a choice blind to the task could get. It gets about half as much as the full condition. It is also close to what B could get by choosing one of the three keys at random (a third of the 49% oracle score is about 16%): this suggests that the digit rows by themselves don't say which box each key is from. I haven't tested that directly.
 
 ### 5.2 Round three: shrinking the message without telling it where the key is
 
-The shortest message that worked in round two used rows I picked by hand, because I knew they were digits. Round three tried rules that do not know that: keep evenly spaced rows, keep the rows with the largest numbers, average the passage into a few chunks, or keep the rows where A was most surprised by the token. I ran each at 8, 12 or 24 rows, at layers 5 and 15, 16 runs in all. Every one scored between 0 and 3%.
+In round two, the shortest message that worked was 12 rows, which I selected by hand because I knew they were numbers. In round three I tried a number of automated selection rules: take every nth row, take the rows with the highest numbers, average groups of rows in the passage, take the rows where the token produced most "surprise" for transformer model A. I ran each of these with 8, 12 or 24 rows selected, and from layer 5 and layer 15. That's 16 runs. The results ranged from 0 to 3% success.
 
-Surprise looked like the best bet, since random digits should be the hard-to-predict part of the passage. They are not. A random digit scores about 2.3 on A's surprise measure, because any of ten digits is equally likely, while the first mention of a colour or an object scores 6 to 11. Only 16% of the 12 rows it keeps are digits. The even-spacing rule fails for a simpler reason: the key is four specific rows out of 59, and a regular grid mostly misses them.
+The "surprise" rule was one I thought might work: a random digit should be hard to predict. A random digit gets a score of about 2.3 on the surprise scale used by model A, because any one of 10 digits is equally likely. The first time a colour or object is mentioned, the score is 6 to 11. The "surprise" rule picked 12 rows, of which only 16% were digits. The "every nth row" rule failed because the key was 4 particular rows out of 59, and regular spacing would mostly miss these.
 
-A short message needs something that knows which rows matter. Choosing them by hand reaches 24%, and blind rules reach nothing.
+To get a short message you need to know which rows to choose. Picking them by hand gets to 24%. Blind rules get nowhere near.
 
 ## 6. Limitations
 
-- At layer 5 each note still identifies the word it came from (a nearest-neighbour check recovers the token every time), so this is nearer to pasting the passage into B than to a compressed summary.
-- The message is bigger than the text it replaces: 59 rows of 576 numbers, about 34,000, against roughly 60 tokens.
-- Blank placeholder slots alone, with no message in them, already lower B's accuracy on unrelated questions from 45% to 33%. Part of the drop I reported in Section 5 is the slots, not the message.
-- Nothing has been timed, so there is no latency result.
-- One small model, one synthetic task, one family of question sets.
+- At layer 5 each note still corresponds to its source word (nearest-neighbor recovers it every time). It's like copying the passage into B rather than summarizing it.
+- It's larger than the passage it replaces: 59 notes of 576 numbers, ~34,000 numbers vs. ~60 tokens.
+- The empty slots themselves (no message) reduce accuracy on unrelated questions from 45% to 33%. Some of what I reported in Section 5 is due to the slots.
+- I haven't measured timing, so no latency results.
+- Single small model, single synthetic task, single family of question sets.
 
 ## 7. Hypotheses and what comes next
 
-1. Can a second copy of the same model use the sender's hidden state with no training? Round one says yes, in a narrow way: whole passage, early layers.
-2. Does it cut friction, meaning less latency and less information lost? Not shown yet.
-3. Can the message be made small? Not yet. Hand-picked digit rows reach about half the full score, and every rule that does not know about digits reaches nothing.
+1. Can a second copy of the same model use the sender's hidden state without any training? Yes, in a limited way (whole passage, early layers), according to round one.
+2. Does it reduce friction (i.e. latency and information loss)? We cannot conclude this.
+3. Can the message be small? Not yet. Selecting digits by hand gives about half the score of the full message, but all rules that don't know about digits give nothing.
 
-There is also a cost on the other side. A latent message is unreadable. If agent work is allowed unless flagged, a latent channel needs something else to flag on. This repo does not address that, and it is the first thing I would worry about.
+On the other hand, there is a cost on the receiving side: a latent message is unreadable. If agents are trusted to work with fewer permission checks, a latent channel needs something else to flag on. This repo doesn't deal with that, but it's the first thing I'd worry about.
 
-Planned next: train a small module that learns which rows to keep, a channel built from A's next-word probabilities, and a small learned adapter between two different models.
+Next steps (planned): train a small module to learn which rows to keep; build a channel out of A's next-word probabilities; train a small adapter between two different models.
 
 ## References
 
